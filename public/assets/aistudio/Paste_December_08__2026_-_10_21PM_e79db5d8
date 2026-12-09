@@ -1,0 +1,1323 @@
+Para complementar o mapa animado, criei uma página exclusiva com os 3
+Fluxogramas Animados completos e fiéis aos slides do processo (sem simplificar o
+que a Diretoria precisa enxergar, mas com balões autoexplicativos que abrem
+automaticamente sobre cada caixinha ou losango de decisão).
+
+O que este arquivo traz:
+
+1.  Fluxograma 1 — Antes (13 Etapas em 3 Colunas):
+      - Conecta todo o caminho de Dados e Tratamento (01 a 05), Arquivos de Foto
+        (06 a 10) e Fichas e Carga Final (11 a 13 + Resultado).
+      - Destaca com selos visuais onde havia manipulação direta no banco de
+        dados (VIEW/SELECT, TAB_FICHAS_IDENTIFICACAO) e a execução única via
+        código pelo TI (imp_formando.php) ao final do lote.
+2.  Fluxograma 2 — Agora: Cadastro (Do Link à Fila de Conferência):
+      - Reproduz o fluxo completo com as decisões Link válido e turma aberta? e
+        Dados e foto válidos?, incluindo os desvios animados de bloqueio na
+        entrada, correção do envio e gravação direta no stillos3.
+3.  Fluxograma 3 — Agora: Conferência, Correção e Emissão:
+      - Mostra a análise humana (Foto aprovada?), a emissão em massa (2 fichas
+        por folha A4), o ciclo de retorno da nova foto no prazo de 1h vinculado
+        à mesma ficha e o fluxo de prazo expirado.
+
+Interatividade pensada para reunião:
+
+  - Partícula luminosa + setas animadas percorrem as linhas conectoras
+    exatamente na direção do fluxo escolhido.
+  - Balões autoexplicativos abrem automaticamente junto ao passo ativo (com
+    botão "Próximo →" dentro do próprio balão) e também podem ser abertos
+    clicando em qualquer bloco do fluxograma.
+
+Como abrir
+
+Salve o código abaixo como fluxogramas-animados-stillos.html e abra no navegador
+(use F11 para tela cheia na apresentação).
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fluxogramas Animados — Portal de Identificação | Grupo Stillos</title>
+  <style>
+    :root {
+      --stillos: #b80d57;
+      --stillos-dark: #8a0740;
+      --stillos-soft: #fdf1f6;
+      --slate: #1d192b;
+      --bg: #f4f2f7;
+      --card: #ffffff;
+      --border: #dfd8e7;
+      --text: #221d30;
+      --muted: #655e76;
+      --green: #147a49;
+      --green-bg: #eaf8f0;
+      --amber: #b4690e;
+      --amber-bg: #fff5e3;
+      --red: #c52828;
+      --red-bg: #fdecec;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.4;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .brand-strip {
+      height: 5px;
+      background: linear-gradient(90deg, var(--stillos), #e21b6f, var(--slate));
+    }
+
+    header {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 2px 12px rgba(29, 25, 43, 0.04);
+    }
+
+    .header-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .kicker {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--stillos);
+    }
+
+    h1 {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--slate);
+    }
+
+    .tabs {
+      display: flex;
+      gap: 6px;
+      background: #efebf4;
+      padding: 5px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 9px 15px;
+      border-radius: 8px;
+      font-size: 12.8px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .tab-btn:hover { color: var(--slate); }
+    .tab-btn.active {
+      background: var(--slate);
+      color: #fff;
+      box-shadow: 0 3px 10px rgba(29, 25, 43, 0.18);
+    }
+
+    main {
+      max-width: 1280px;
+      margin: 20px auto 48px;
+      padding: 0 20px;
+    }
+
+    .panel { display: none; animation: fadeIn 0.3s ease; }
+    .panel.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Barra de Controle */
+    .controls {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 18px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 4px 14px rgba(29, 25, 43, 0.04);
+    }
+
+    .btn-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--slate);
+      padding: 8px 14px;
+      border-radius: 9px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn:hover { background: #f9f7fb; border-color: #bfb3cc; }
+    .btn-primary { background: var(--stillos); border-color: var(--stillos); color: #fff; }
+    .btn-primary:hover { background: var(--stillos-dark); }
+    .btn.selected { background: var(--stillos-soft); border-color: var(--stillos); color: var(--stillos); }
+
+    /* Moldura do Fluxograma */
+    .chart-shell {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: 0 14px 34px rgba(29, 25, 43, 0.07);
+      overflow: hidden;
+    }
+
+    .chart-banner {
+      background: var(--slate);
+      color: #fff;
+      padding: 14px 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .chart-banner h2 { font-size: 16.5px; font-weight: 800; }
+    .chart-banner p { font-size: 12.5px; color: #cfc8df; }
+
+    .chart-board {
+      position: relative;
+      padding: 28px 26px 32px;
+      background-color: #fbfafd;
+      background-image: radial-gradient(#e0d8ea 1px, transparent 1px);
+      background-size: 22px 22px;
+      min-height: 520px;
+    }
+
+    .svg-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .conn-line {
+      fill: none;
+      stroke: #cfc6db;
+      stroke-width: 2.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transition: stroke 0.3s, stroke-width 0.3s;
+    }
+
+    .conn-line.active-path {
+      stroke: var(--stillos);
+      stroke-width: 3.2;
+      stroke-dasharray: 8 6;
+      animation: flowDash 0.9s linear infinite;
+    }
+
+    .conn-line.yes-path { stroke: #9bd6b7; }
+    .conn-line.yes-path.active-path { stroke: var(--green); }
+    .conn-line.no-path { stroke: #e8b4b4; stroke-dasharray: 5 4; }
+    .conn-line.no-path.active-path { stroke: var(--red); }
+
+    @keyframes flowDash {
+      to { stroke-dashoffset: -28; }
+    }
+
+    .conn-label {
+      font-size: 11px;
+      font-weight: 800;
+      fill: var(--slate);
+    }
+
+    /* Grids dos Fluxogramas */
+    .old-flow-grid {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 44px;
+    }
+
+    .new-flow-grid {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: auto auto auto;
+      gap: 46px 48px;
+      align-items: center;
+    }
+
+    @media (max-width: 900px) {
+      .old-flow-grid, .new-flow-grid { grid-template-columns: 1fr; gap: 18px; }
+      .svg-layer { display: none; }
+    }
+
+    .col-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .col-heading {
+      font-size: 13px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--stillos);
+      margin-bottom: -6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Blocos / Nós do Fluxograma */
+    .f-node {
+      background: #fff;
+      border: 1.8px solid #d5cce0;
+      border-radius: 12px;
+      padding: 11px 14px;
+      position: relative;
+      cursor: pointer;
+      transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+      box-shadow: 0 4px 12px rgba(29, 25, 43, 0.04);
+    }
+
+    .f-node:hover {
+      border-color: #a797ba;
+      transform: translateY(-2px);
+    }
+
+    .f-node.decision {
+      background: #fdf4f8;
+      border-color: #e4bfd2;
+      border-radius: 16px;
+    }
+
+    .f-node.success {
+      background: #f2fbf6;
+      border-color: #b7e2cb;
+    }
+
+    .f-node.warn {
+      background: #fff9ec;
+      border-color: #ecd199;
+    }
+
+    .f-node.danger {
+      background: #fdf1f1;
+      border-color: #ebbaba;
+    }
+
+    .f-node.visited {
+      border-color: var(--green);
+      box-shadow: 0 4px 14px rgba(20, 122, 73, 0.1);
+    }
+
+    .f-node.active {
+      border-color: var(--stillos);
+      border-width: 2.5px;
+      box-shadow: 0 0 0 5px rgba(184, 13, 87, 0.14), 0 12px 24px rgba(29, 25, 43, 0.12);
+      transform: scale(1.03);
+      z-index: 6;
+    }
+
+    .f-node.active.danger-hit {
+      border-color: var(--red);
+      box-shadow: 0 0 0 5px rgba(197, 40, 40, 0.15);
+    }
+
+    .f-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 3px;
+    }
+
+    .f-num {
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: #efebf4;
+      color: var(--slate);
+    }
+
+    .f-node.active .f-num { background: var(--stillos); color: #fff; }
+    .f-node.visited .f-num { background: var(--green); color: #fff; }
+
+    .f-tag {
+      font-size: 9.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      padding: 2px 6px;
+      border-radius: 99px;
+      background: #f3eff7;
+      color: var(--muted);
+    }
+
+    .f-tag.ti { background: var(--amber-bg); color: var(--amber); }
+    .f-tag.dec { background: var(--stillos-soft); color: var(--stillos); }
+    .f-tag.ok { background: var(--green-bg); color: var(--green); }
+    .f-tag.err { background: var(--red-bg); color: var(--red); }
+
+    .f-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--slate);
+    }
+
+    .f-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .mini-branch-note {
+      margin-top: 6px;
+      padding: 5px 8px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--red-bg);
+      color: var(--red);
+      border: 1px dashed #e7b1b1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* =========================================================
+       BALÃO AUTOEXPLICATIVO FLUTUANTE
+    ========================================================== */
+    .auto-balloon {
+      position: absolute;
+      z-index: 30;
+      width: 310px;
+      background: #ffffff;
+      border: 2px solid var(--stillos);
+      border-radius: 14px;
+      padding: 14px 16px;
+      box-shadow: 0 18px 40px rgba(29, 25, 43, 0.22);
+      transition: left 0.35s ease, top 0.35s ease, opacity 0.25s ease;
+      animation: popBalloon 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes popBalloon {
+      from { opacity: 0; transform: scale(0.84) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .ab-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--stillos);
+      margin-bottom: 4px;
+    }
+
+    .ab-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--slate);
+      margin-bottom: 5px;
+    }
+
+    .ab-body {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .ab-footer {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .ab-next {
+      border: none;
+      background: var(--slate);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+    .ab-next:hover { background: var(--stillos); }
+
+    .ab-close {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      line-height: 1;
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      background: #f0ebf5;
+      padding: 1px 4px;
+      border-radius: 4px;
+      color: var(--slate);
+    }
+
+    .footer-note {
+      background: #faf8fc;
+      border-top: 1px solid var(--border);
+      padding: 12px 22px;
+      font-size: 12.5px;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="brand-strip"></div>
+
+  <header>
+    <div class="header-inner">
+      <div>
+        <div class="kicker">Grupo Stillos • Arquitetura de Fluxos</div>
+        <h1>Fluxogramas Animados com Balões Autoexplicativos</h1>
+      </div>
+
+      <nav class="tabs">
+        <button class="tab-btn active" onclick="switchChart('old')">1. Antes (13 Etapas / Lote TI)</button>
+        <button class="tab-btn" onclick="switchChart('reg')">2. Agora: Cadastro (Link → Fila)</button>
+        <button class="tab-btn" onclick="switchChart('rev')">3. Agora: Conferência & Emissão</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- =========================================================
+         FLUXOGRAMA 1: ANTES (13 ETAPAS EM 3 COLUNAS)
+    ========================================================== -->
+    <section id="panel-old" class="panel active">
+      <div class="controls">
+        <div class="btn-group">
+          <button class="btn btn-primary" id="play-old" onclick="togglePlay('old')">▶ Percorrer Fluxograma (13 Etapas)</button>
+          <button class="btn" onclick="stepChart('old', -1)">← Anterior</button>
+          <button class="btn" onclick="stepChart('old', 1)">Próximo →</button>
+        </div>
+        <div class="btn-group">
+          <span style="font-size:12px; color:var(--muted);">Clique em qualquer etapa para abrir o balão explicativo</span>
+        </div>
+      </div>
+
+      <div class="chart-shell">
+        <div class="chart-banner">
+          <div>
+            <h2>Fluxograma 1 — Processo Anterior (Google Forms, Manipulação de BD e Script TI)</h2>
+            <p>Visão detalhada das 13 etapas separadas entre Dados, Arquivos de Foto e Carga Final única pelo TI.</p>
+          </div>
+          <span class="f-tag ti" style="font-size:11px; padding:5px 10px;">Carga Única ao Final do Lote</span>
+        </div>
+
+        <div class="chart-board" id="board-old">
+          <svg class="svg-layer" id="svg-old"></svg>
+
+          <div class="old-flow-grid">
+            <!-- Coluna 1 -->
+            <div class="col-stack">
+              <div class="col-heading">Dados e Tratamento <span>01–05</span></div>
+              <div class="f-node" id="old-n1" onclick="focusNode('old', 0)">
+                <div class="f-head"><span class="f-num">01</span><span class="f-tag">Formulário</span></div>
+                <div class="f-title">Coletar no Google Forms</div>
+                <div class="f-sub">Receber as respostas do formulário externo.</div>
+              </div>
+              <div class="f-node" id="old-n2" onclick="focusNode('old', 1)">
+                <div class="f-head"><span class="f-num">02</span><span class="f-tag">Excel</span></div>
+                <div class="f-title">Importar dados em Excel</div>
+                <div class="f-sub">Levar planilha para o servidor local.</div>
+              </div>
+              <div class="f-node" id="old-n3" onclick="focusNode('old', 2)">
+                <div class="f-head"><span class="f-num">03</span><span class="f-tag">Manual</span></div>
+                <div class="f-title">Tratar e limpar os dados</div>
+                <div class="f-sub">Separar o relatório da base para fichas.</div>
+              </div>
+              <div class="f-node warn" id="old-n4" onclick="focusNode('old', 3)">
+                <div class="f-head"><span class="f-num">04</span><span class="f-tag ti">BD Direto</span></div>
+                <div class="f-title">Alimentar tabela temporária</div>
+                <div class="f-sub">Importar manualmente a base das fichas.</div>
+              </div>
+              <div class="f-node warn" id="old-n5" onclick="focusNode('old', 4)">
+                <div class="f-head"><span class="f-num">05</span><span class="f-tag ti">BD Direto</span></div>
+                <div class="f-title">Extrair e reimportar</div>
+                <div class="f-sub">VIEW/SELECT → <code>TAB_FICHAS_IDENTIFICACAO</code>.</div>
+              </div>
+            </div>
+
+            <!-- Coluna 2 -->
+            <div class="col-stack">
+              <div class="col-heading">Arquivos de Foto <span>06–10</span></div>
+              <div class="f-node" id="old-n6" onclick="focusNode('old', 5)">
+                <div class="f-head"><span class="f-num">06</span><span class="f-tag">Excel</span></div>
+                <div class="f-title">Exportar a seleção</div>
+                <div class="f-sub">Gerar Excel dos formandos para <code>imp_php</code>.</div>
+              </div>
+              <div class="f-node" id="old-n7" onclick="focusNode('old', 6)">
+                <div class="f-head"><span class="f-num">07</span><span class="f-tag">Excel</span></div>
+                <div class="f-title">Exportar Excel de fotos</div>
+                <div class="f-sub">Gerar versão com nome ou sem nome.</div>
+              </div>
+              <div class="f-node" id="old-n8" onclick="focusNode('old', 7)">
+                <div class="f-head"><span class="f-num">08</span><span class="f-tag">Conversão</span></div>
+                <div class="f-title">Converter Excel em JSON</div>
+                <div class="f-sub">Preparar entrada do programa de download.</div>
+              </div>
+              <div class="f-node" id="old-n9" onclick="focusNode('old', 8)">
+                <div class="f-head"><span class="f-num">09</span><span class="f-tag">Utilitário</span></div>
+                <div class="f-title">Baixar as fotos</div>
+                <div class="f-sub">Executar <code>baixaFotos2023Heic</code>.</div>
+              </div>
+              <div class="f-node" id="old-n10" onclick="focusNode('old', 9)">
+                <div class="f-head"><span class="f-num">10</span><span class="f-tag">Local</span></div>
+                <div class="f-title">Converter e redimensionar</div>
+                <div class="f-sub">Tratar fotos no <code>FastStone Photo Resizer</code>.</div>
+              </div>
+            </div>
+
+            <!-- Coluna 3 -->
+            <div class="col-stack">
+              <div class="col-heading">Fichas e Carga Final <span>11–13</span></div>
+              <div class="f-node" id="old-n11" onclick="focusNode('old', 10)">
+                <div class="f-head"><span class="f-num">11</span><span class="f-tag">VS 2019</span></div>
+                <div class="f-title">Criar as fichas</div>
+                <div class="f-sub">Gerar as fichas no <code>Visual Studio 2019</code>.</div>
+              </div>
+              <div class="f-node warn" id="old-n12" onclick="focusNode('old', 11)">
+                <div class="f-head"><span class="f-num">12</span><span class="f-tag ti">Trava Lote</span></div>
+                <div class="f-title">Controlar a carga final</div>
+                <div class="f-sub">Aguardar lote completo e validar se já foi importado.</div>
+              </div>
+              <div class="f-node danger" id="old-n13" onclick="focusNode('old', 12)">
+                <div class="f-head"><span class="f-num">13</span><span class="f-tag err">TI via Código</span></div>
+                <div class="f-title">Importar no Sistema da Foto</div>
+                <div class="f-sub">TI roda <code>imp_formando.php</code> 1 única vez no final.</div>
+              </div>
+              <div class="f-node success" id="old-n14" onclick="focusNode('old', 13)">
+                <div class="f-head"><span class="f-num">FIM</span><span class="f-tag ok">Resultado</span></div>
+                <div class="f-title">Fichas disponíveis no Sistema</div>
+                <div class="f-sub">Formandos liberados apenas após o lote único.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="auto-balloon" id="balloon-old"></div>
+        </div>
+
+        <div class="footer-note">
+          <span><strong>Restrição do fluxo antigo:</strong> Uma execução por lote via código pelo TI — reexecutar <code>imp_formando.php</code> duplicava ou triplicava formandos.</span>
+          <span>Etapas: 13 manuais + manipulações diretas no banco</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         FLUXOGRAMA 2: AGORA — CADASTRO (LINK À FILA)
+    ========================================================== -->
+    <section id="panel-reg" class="panel">
+      <div class="controls">
+        <div class="btn-group">
+          <button class="btn btn-primary" id="play-reg" onclick="togglePlay('reg')">▶ Animar Fluxograma</button>
+          <button class="btn" onclick="stepChart('reg', -1)">← Anterior</button>
+          <button class="btn" onclick="stepChart('reg', 1)">Próximo →</button>
+        </div>
+        <div class="btn-group">
+          <span style="font-size:12px; font-weight:800; color:var(--muted);">Ramo de Decisão:</span>
+          <button class="btn selected" id="reg-sc-ok" onclick="setRegPath('ok')">✓ Caminho Válido (stillos3)</button>
+          <button class="btn" id="reg-sc-fix" onclick="setRegPath('fix')">↺ Não: Corrigir Envio</button>
+          <button class="btn" id="reg-sc-blk" onclick="setRegPath('blk')">⊘ Não: Link Bloqueado</button>
+        </div>
+      </div>
+
+      <div class="chart-shell">
+        <div class="chart-banner">
+          <div>
+            <h2>Fluxograma 2 — Agora: Do Link à Fila de Conferência (Cadastro Integrado)</h2>
+            <p>O Gerencial Fotos fornece produção, contrato e sequência. O portal valida na entrada e grava diretamente no <code>stillos3</code>.</p>
+          </div>
+          <span class="f-tag ok" style="font-size:11px; padding:5px 10px;">Zero Planilhas & Zero Script TI</span>
+        </div>
+
+        <div class="chart-board" id="board-reg">
+          <svg class="svg-layer" id="svg-reg"></svg>
+
+          <div class="new-flow-grid">
+            <!-- Linha 1: Esq -> Dir -->
+            <div class="f-node" id="reg-n1" onclick="focusNode('reg', 0)">
+              <div class="f-head"><span class="f-num">01</span><span class="f-tag">Origem</span></div>
+              <div class="f-title">Gerencial Fotos</div>
+              <div class="f-sub">Produção, contrato e sequência cadastrados.</div>
+            </div>
+
+            <div class="f-node" id="reg-n2" onclick="focusNode('reg', 1)">
+              <div class="f-head"><span class="f-num">02</span><span class="f-tag">Gestão</span></div>
+              <div class="f-title">Equipe de gestão</div>
+              <div class="f-sub">Libera inscrições e compartilha o link da turma.</div>
+            </div>
+
+            <div class="f-node" id="reg-n3" onclick="focusNode('reg', 2)">
+              <div class="f-head"><span class="f-num">03</span><span class="f-tag">Formando</span></div>
+              <div class="f-title">Formando abre o link</div>
+              <div class="f-sub">Acesso sem senha (Final F = Mackenzie; demais = Stillos).</div>
+            </div>
+
+            <!-- Linha 2: Dir -> Esq (igual ao PDF pág. 3!) -->
+            <div class="f-node decision" id="reg-n6" onclick="focusNode('reg', 5)">
+              <div class="f-head"><span class="f-num">DECISÃO</span><span class="f-tag dec">Validação</span></div>
+              <div class="f-title">Dados e foto válidos?</div>
+              <div class="f-sub">Valida campos obrigatórios, foto e CPF por contrato.</div>
+            </div>
+
+            <div class="f-node" id="reg-n5" onclick="focusNode('reg', 4)">
+              <div class="f-head"><span class="f-num">04</span><span class="f-tag">Envio</span></div>
+              <div class="f-title">Preenchimento e envio</div>
+              <div class="f-sub">Confirma contrato e informa dados, consentimento e foto.</div>
+            </div>
+
+            <div class="f-node decision" id="reg-n4" onclick="focusNode('reg', 3)">
+              <div class="f-head"><span class="f-num">DECISÃO</span><span class="f-tag dec">Acesso</span></div>
+              <div class="f-title">Link válido e turma aberta?</div>
+              <div class="f-sub">Verifica disponibilidade do link da turma.</div>
+              <div class="mini-branch-note" id="reg-blk-note">
+                <span>Se Não:</span><span>Portal bloqueia o acesso</span>
+              </div>
+            </div>
+
+            <!-- Linha 3: Esq -> Dir -->
+            <div class="f-node success" id="reg-n7" onclick="focusNode('reg', 6)">
+              <div class="f-head"><span class="f-num">05</span><span class="f-tag ok">BD Automático</span></div>
+              <div class="f-title">Gravação no stillos3</div>
+              <div class="f-sub">Cria ficha, endereço e dados com sequência do Gerencial.</div>
+            </div>
+
+            <div class="f-node" id="reg-n8" onclick="focusNode('reg', 7)">
+              <div class="f-head"><span class="f-num">06</span><span class="f-tag">Seguro</span></div>
+              <div class="f-title">Armazenamento da foto</div>
+              <div class="f-sub">Salva a imagem na pasta privada do portal.</div>
+            </div>
+
+            <div class="f-node success" id="reg-n9" onclick="focusNode('reg', 8)">
+              <div class="f-head"><span class="f-num">07</span><span class="f-tag ok">Fila Ativa</span></div>
+              <div class="f-title">Aguardando análise</div>
+              <div class="f-sub">Coloca a ficha na fila e notifica a equipe da inscrição.</div>
+            </div>
+          </div>
+
+          <div class="auto-balloon" id="balloon-reg"></div>
+        </div>
+
+        <div class="footer-note">
+          <span><strong>Identidade visual automática:</strong> Contratos terminados em <code>F</code> exibem marca Mackenzie; os demais exibem Stillos.</span>
+          <span>Gravação contínua direto no <code>stillos3</code></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         FLUXOGRAMA 3: AGORA — CONFERÊNCIA, CORREÇÃO E EMISSÃO
+    ========================================================== -->
+    <section id="panel-rev" class="panel">
+      <div class="controls">
+        <div class="btn-group">
+          <button class="btn btn-primary" id="play-rev" onclick="togglePlay('rev')">▶ Animar Fluxograma</button>
+          <button class="btn" onclick="stepChart('rev', -1)">← Anterior</button>
+          <button class="btn" onclick="stepChart('rev', 1)">Próximo →</button>
+        </div>
+        <div class="btn-group">
+          <span style="font-size:12px; font-weight:800; color:var(--muted);">Ramo de Decisão:</span>
+          <button class="btn selected" id="rev-sc-ok" onclick="setRevPath('ok')">✓ Foto Aprovada (A4)</button>
+          <button class="btn" id="rev-sc-fix" onclick="setRevPath('fix')">↻ Reenvio no Prazo (1h)</button>
+          <button class="btn" id="rev-sc-exp" onclick="setRevPath('exp')">⏱ Prazo Expirado (&gt;1h)</button>
+        </div>
+      </div>
+
+      <div class="chart-shell">
+        <div class="chart-banner">
+          <div>
+            <h2>Fluxograma 3 — Agora: Conferência Humana, Correção (1h) e Emissão em Massa</h2>
+            <p>A análise da foto continua humana. O portal automatiza notificações, retorno na mesma ficha e geração para produção.</p>
+          </div>
+          <span class="f-tag ok" style="font-size:11px; padding:5px 10px;">Aba Formandos atualiza a cada 15s</span>
+        </div>
+
+        <div class="chart-board" id="board-rev">
+          <svg class="svg-layer" id="svg-rev"></svg>
+
+          <div class="new-flow-grid">
+            <!-- Linha 1 -->
+            <div class="f-node" id="rev-n1" onclick="focusNode('rev', 0)">
+              <div class="f-head"><span class="f-num">01</span><span class="f-tag">Equipe</span></div>
+              <div class="f-title">Equipe abre a ficha</div>
+              <div class="f-sub">Lista do contrato e notificação dão acesso à conferência.</div>
+            </div>
+
+            <div class="f-node decision" id="rev-n2" onclick="focusNode('rev', 1)">
+              <div class="f-head"><span class="f-num">DECISÃO</span><span class="f-tag dec">Humana</span></div>
+              <div class="f-title">Foto aprovada?</div>
+              <div class="f-sub">A equipe registra a decisão diretamente no portal.</div>
+            </div>
+
+            <div class="f-node success" id="rev-n3" onclick="focusNode('rev', 2)">
+              <div class="f-head"><span class="f-num">02A</span><span class="f-tag ok">Aprovada</span></div>
+              <div class="f-title">Ficha aprovada</div>
+              <div class="f-sub">Portal registra a aprovação e envia o e-mail ao formando.</div>
+            </div>
+
+            <!-- Linha 2 -->
+            <div style="pointer-events:none;"></div>
+
+            <div class="f-node warn" id="rev-n5" onclick="focusNode('rev', 4)">
+              <div class="f-head"><span class="f-num">02B</span><span class="f-tag ti">Link 1 Hora</span></div>
+              <div class="f-title">Nova foto solicitada</div>
+              <div class="f-sub">E-mail Stillos com botão e URL. Link individual válido por 1h.</div>
+            </div>
+
+            <div class="f-node success" id="rev-n4" onclick="focusNode('rev', 3)">
+              <div class="f-head"><span class="f-num">FIM</span><span class="f-tag ok">Produção</span></div>
+              <div class="f-title">Disponível para produção</div>
+              <div class="f-sub">Emissão em massa (2 fichas/folha A4) e exportação por contrato.</div>
+            </div>
+
+            <!-- Linha 3 -->
+            <div class="f-node success" id="rev-n7" onclick="focusNode('rev', 6)">
+              <div class="f-head"><span class="f-num">RETORNO</span><span class="f-tag ok">Mesma Ficha</span></div>
+              <div class="f-title">Aguardando análise</div>
+              <div class="f-sub">Substitui foto na mesma ficha e envia aviso "Nova foto recebida".</div>
+            </div>
+
+            <div class="f-node decision" id="rev-n6" onclick="focusNode('rev', 5)">
+              <div class="f-head"><span class="f-num">DECISÃO</span><span class="f-tag dec">Prazo 1h</span></div>
+              <div class="f-title">Nova foto enviada no prazo?</div>
+              <div class="f-sub">A correção é vinculada à mesma ficha original.</div>
+            </div>
+
+            <div class="f-node danger" id="rev-n8" onclick="focusNode('rev', 7)">
+              <div class="f-head"><span class="f-num">EXPIRADO</span><span class="f-tag err">Cancelado</span></div>
+              <div class="f-title">Prazo expirado</div>
+              <div class="f-sub">Link inválido. Rotina cancela pendente; pede novo acesso.</div>
+            </div>
+          </div>
+
+          <div class="auto-balloon" id="balloon-rev"></div>
+        </div>
+
+        <div class="footer-note">
+          <span><strong>Agilidade na equipe:</strong> Com a aba Formandos aberta, a lista consulta atualizações a cada 15 segundos mantendo acesso aos demais formandos do contrato.</span>
+          <span>Aprovação da foto libera emissão em massa</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    /* =========================================================
+       DEFINIÇÃO DOS PASSOS E TEXTOS DOS BALÕES AUTOEXPLICATIVOS
+    ========================================================== */
+    const charts = {
+      old: {
+        boardId: 'board-old',
+        svgId: 'svg-old',
+        balloonId: 'balloon-old',
+        playBtnId: 'play-old',
+        nodes: [
+          { el: 'old-n1', num: 'Etapa 01 / 13', title: 'Coleta no Google Forms', text: 'Os formandos respondiam a um formulário isolado, sem vínculo com o contrato no Gerencial Fotos e sem validação automática de CPF.', foot: 'Dados soltos fora do sistema' },
+          { el: 'old-n2', num: 'Etapa 02 / 13', title: 'Importar Dados em Excel', text: 'A equipe precisava baixar as respostas em planilha e levá-las manualmente para o servidor local antes de iniciar o tratamento.', foot: 'Transporte manual de arquivos' },
+          { el: 'old-n3', num: 'Etapa 03 / 13', title: 'Tratar e Limpar os Dados', text: 'Ajuste manual em Excel para corrigir inconsistências e separar a base de relatórios da base que geraria as fichas.', foot: 'Trabalho manual em planilhas' },
+          { el: 'old-n4', num: 'Etapa 04 / 13', title: 'Alimentar Tabela Temporária', text: 'Os dados tratados eram importados manualmente para uma tabela temporária no banco de dados.', foot: 'Manipulação direta no banco' },
+          { el: 'old-n5', num: 'Etapa 05 / 13', title: 'Extrair e Reimportar (TAB_FICHAS)', text: 'Execução de VIEW ou SELECT direto no banco e reimportação manual para TAB_FICHAS_IDENTIFICACAO.', foot: 'Alto manuseio direto em BD' },
+          { el: 'old-n6', num: 'Etapa 06 / 13', title: 'Exportar a Seleção (imp_php)', text: 'Geração de uma nova planilha Excel com os formandos selecionados para alimentar o script de importação.', foot: 'Nova planilha intermediária' },
+          { el: 'old-n7', num: 'Etapa 07 / 13', title: 'Exportar o Excel de Fotos', text: 'Criação de versão específica do Excel contendo as referências de fotos (com ou sem nome).', foot: 'Fluxo paralelo para imagens' },
+          { el: 'old-n8', num: 'Etapa 08 / 13', title: 'Converter Excel em JSON', text: 'Transformação manual da planilha de fotos em formato JSON para servir de entrada ao utilitário de download.', foot: 'Preparação técnica de entrada' },
+          { el: 'old-n9', num: 'Etapa 09 / 13', title: 'Baixar as Fotos (baixaFotos2023Heic)', text: 'Execução local do programa baixaFotos2023Heic para baixar os arquivos de imagem enviados pelos formandos.', foot: 'Ferramenta local de download' },
+          { el: 'old-n10', num: 'Etapa 10 / 13', title: 'Converter e Redimensionar (FastStone)', text: 'Tratamento em lote das imagens no FastStone Photo Resizer para adequar formato e dimensões antes de gerar as fichas.', foot: 'Processamento manual de imagens' },
+          { el: 'old-n11', num: 'Etapa 11 / 13', title: 'Criar as Fichas (Visual Studio 2019)', text: 'Compilação/execução do gerador de fichas no Visual Studio 2019 utilizando a base e as imagens tratadas localmente.', foot: 'Dependência de IDE local' },
+          { el: 'old-n12', num: 'Etapa 12 / 13', title: 'Controlar a Carga Final', text: 'Como não havia trava contra duplicidade, era necessário aguardar o fechamento completo do lote e conferir se já não fora importado.', foot: 'Retenção até o fim do lote' },
+          { el: 'old-n13', num: 'Etapa 13 / 13', title: 'Carga Única via Código pelo TI', text: 'O TI executava manualmente imp_formando.php via código uma única vez ao final, pois reexecutar duplicava ou triplicava formandos.', foot: 'Gargalo técnico e de prazo' },
+          { el: 'old-n14', num: 'Resultado', title: 'Disponível no Sistema da Foto', text: 'Somente após todas as 13 etapas e a execução única do TI os formandos ficavam disponíveis no Sistema da Foto.', foot: 'Fim do fluxo anterior' }
+        ],
+        edges: [
+          ['old-n1','old-n2',''], ['old-n2','old-n3',''], ['old-n3','old-n4',''], ['old-n4','old-n5',''],
+          ['old-n5','old-n6',''], ['old-n6','old-n7',''], ['old-n7','old-n8',''], ['old-n8','old-n9',''],
+          ['old-n9','old-n10',''], ['old-n10','old-n11',''], ['old-n11','old-n12',''], ['old-n12','old-n13',''], ['old-n13','old-n14','']
+        ],
+        getSequence: () => [0,1,2,3,4,5,6,7,8,9,10,11,12,13]
+      },
+
+      reg: {
+        boardId: 'board-reg',
+        svgId: 'svg-reg',
+        balloonId: 'balloon-reg',
+        playBtnId: 'play-reg',
+        pathMode: 'ok',
+        nodes: [
+          { el: 'reg-n1', num: 'Passo 01', title: 'Gerencial Fotos (Origem)', text: 'A produção, o contrato e a sequência oficial já estão cadastrados no Gerencial Fotos, servindo de base segura para o portal.', foot: 'Dados mestres centralizados' },
+          { el: 'reg-n2', num: 'Passo 02', title: 'Equipe de Gestão Libera Link', text: 'A gestão habilita as inscrições e compartilha o link específico da turma, que delimita exatamente os contratos liberados.', foot: 'Autonomia da gestão' },
+          { el: 'reg-n3', num: 'Passo 03', title: 'Formando Abre o Link sem Senha', text: 'O formando acessa sem precisar criar senha. Contratos terminados em F exibem a marca Mackenzie; os demais exibem a marca Stillos.', foot: 'Marca dinâmica por contrato' },
+          { el: 'reg-n4', num: 'Decisão 01', title: 'Link Válido e Turma Aberta?', text: 'O portal checa instantaneamente se o link e a turma estão ativos. Caso estejam indisponíveis, o acesso é bloqueado imediatamente.', foot: 'Sim: segue | Não: bloqueia' },
+          { el: 'reg-n5', num: 'Passo 04', title: 'Preenchimento e Envio', text: 'O formando confirma o contrato, informa seus dados cadastrais, marca o consentimento e anexa a foto diretamente no portal.', foot: 'Experiência única integrada' },
+          { el: 'reg-n6', num: 'Decisão 02', title: 'Dados e Foto Válidos?', text: 'Valida campos obrigatórios, formato da foto e unicidade do CPF por contrato. Se houver erro, devolve para correção imediata antes de gravar.', foot: 'Sim: grava | Não: corrige envio' },
+          { el: 'reg-n7', num: 'Passo 05', title: 'Gravação Direta no stillos3', text: 'Cria a ficha, endereço e dados complementares diretamente no stillos3 usando a sequência oficial do Gerencial — sem Excel, BD manual ou TI.', foot: 'Integração em tempo real' },
+          { el: 'reg-n8', num: 'Passo 06', title: 'Armazenamento em Pasta Privada', text: 'A imagem enviada é salva com segurança na pasta privada do portal, vinculada diretamente à ficha gravada.', foot: 'Dispensa scripts de download' },
+          { el: 'reg-n9', num: 'Passo 07', title: 'Aguardando Análise na Fila', text: 'A ficha entra automaticamente na fila de conferência do contrato e a equipe é notificada da nova inscrição.', foot: 'Pronto para conferência humana' }
+        ],
+        edges: [
+          ['reg-n1','reg-n2',''],
+          ['reg-n2','reg-n3',''],
+          ['reg-n3','reg-n4',''],
+          ['reg-n4','reg-n5','Sim','yes'],
+          ['reg-n5','reg-n6',''],
+          ['reg-n6','reg-n5','Não: corrigir','no','curve-top'],
+          ['reg-n6','reg-n7','Sim','yes'],
+          ['reg-n7','reg-n8',''],
+          ['reg-n8','reg-n9','']
+        ],
+        getSequence: function() {
+          if (this.pathMode === 'blk') return [0, 1, 2, 3];
+          if (this.pathMode === 'fix') return [0, 1, 2, 3, 4, 5, 4, 5, 6, 7, 8];
+          return [0, 1, 2, 3, 4, 5, 6, 7, 8];
+        }
+      },
+
+      rev: {
+        boardId: 'board-rev',
+        svgId: 'svg-rev',
+        balloonId: 'balloon-rev',
+        playBtnId: 'play-rev',
+        pathMode: 'ok',
+        nodes: [
+          { el: 'rev-n1', num: 'Passo 01', title: 'Equipe Abre a Ficha', text: 'Pela lista do contrato ou notificação, a equipe abre a ficha. Com a aba Formandos aberta, a lista consulta atualizações a cada 15 segundos.', foot: 'Acesso aos demais do contrato' },
+          { el: 'rev-n2', num: 'Decisão 01', title: 'Foto Aprovada? (Análise Humana)', text: 'A conferência continua com a equipe, que avalia a foto e registra a aprovação ou solicitação de nova foto diretamente no portal.', foot: 'Sim: aprova | Não: pede troca' },
+          { el: 'rev-n3', num: 'Passo 02A', title: 'Ficha Aprovada & E-mail', text: 'O portal registra a aprovação da foto e envia automaticamente o e-mail de confirmação ao formando.', foot: 'Etapa que libera a emissão' },
+          { el: 'rev-n4', num: 'Resultado', title: 'Disponível para Produção', text: 'Libera emissão em massa com duas fichas por folha A4 e exportação organizada das fotos por contrato.', foot: 'Saída final para produção' },
+          { el: 'rev-n5', num: 'Passo 02B', title: 'Nova Foto Solicitada (Link 1h)', text: 'Dispara e-mail com logo Stillos, botão e URL alternativa. O link individual tem validade de 1 hora para o formando enviar apenas a nova foto.', foot: 'Reenvio guiado e seguro' },
+          { el: 'rev-n6', num: 'Decisão 02', title: 'Nova Foto Enviada no Prazo?', text: 'Verifica se o envio ocorreu dentro da janela de 1 hora. A correção fica vinculada exatamente à mesma ficha original.', foot: 'Sim: atualiza | Não: expira' },
+          { el: 'rev-n7', num: 'Retorno', title: 'Aguardando Análise (Atualizada)', text: 'Substitui a foto na mesma ficha sem duplicar o cadastro, atualiza o registro e envia à equipe o aviso "Nova foto recebida".', foot: 'Retorna para a fila da equipe' },
+          { el: 'rev-n8', num: 'Expirado', title: 'Prazo Expirado (> 1 Hora)', text: 'O link torna-se inválido. A rotina cancela o cadastro pendente e o formando precisará solicitar um novo acesso.', foot: 'Governança de links temporários' }
+        ],
+        edges: [
+          ['rev-n1','rev-n2',''],
+          ['rev-n2','rev-n3','Sim','yes'],
+          ['rev-n3','rev-n4',''],
+          ['rev-n2','rev-n5','Não','no'],
+          ['rev-n5','rev-n6',''],
+          ['rev-n6','rev-n7','Sim','yes'],
+          ['rev-n6','rev-n8','Não','no'],
+          ['rev-n7','rev-n1','Nova foto','yes','curve-left']
+        ],
+        getSequence: function() {
+          if (this.pathMode === 'exp') return [0, 1, 4, 5, 7];
+          if (this.pathMode === 'fix') return [0, 1, 4, 5, 6, 0, 1, 2, 3];
+          return [0, 1, 2, 3];
+        }
+      }
+    };
+
+    let activeTab = 'old';
+    let stepCursor = { old: 0, reg: 0, rev: 0 };
+    let playTimer = null;
+    let particleRaf = null;
+
+    /* =========================================================
+       TROCA DE ABAS E DESENHO DINÂMICO DAS LINHAS SVG
+    ========================================================== */
+    function switchChart(id) {
+      stopAllPlay();
+      activeTab = id;
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+
+      document.getElementById('panel-' + id).classList.add('active');
+      const idx = id === 'old' ? 0 : id === 'reg' ? 1 : 2;
+      document.querySelectorAll('.tab-btn')[idx].classList.add('active');
+
+      requestAnimationFrame(() => {
+        drawConnectors(id);
+        focusNode(id, stepCursor[id]);
+      });
+    }
+
+    function setRegPath(mode) {
+      stopAllPlay();
+      charts.reg.pathMode = mode;
+      ['ok', 'fix', 'blk'].forEach(m => {
+        document.getElementById('reg-sc-' + m).classList.toggle('selected', m === mode);
+      });
+      stepCursor.reg = 0;
+      focusNode('reg', 0);
+    }
+
+    function setRevPath(mode) {
+      stopAllPlay();
+      charts.rev.pathMode = mode;
+      ['ok', 'fix', 'exp'].forEach(m => {
+        document.getElementById('rev-sc-' + m).classList.toggle('selected', m === mode);
+      });
+      stepCursor.rev = 0;
+      focusNode('rev', 0);
+    }
+
+    function getAnchorPoints(aRect, bRect, boardRect, curveHint) {
+      const a = {
+        cx: aRect.left - boardRect.left + aRect.width / 2,
+        cy: aRect.top - boardRect.top + aRect.height / 2,
+        top: aRect.top - boardRect.top,
+        bottom: aRect.bottom - boardRect.top,
+        left: aRect.left - boardRect.left,
+        right: aRect.right - boardRect.left
+      };
+      const b = {
+        cx: bRect.left - boardRect.left + bRect.width / 2,
+        cy: bRect.top - boardRect.top + bRect.height / 2,
+        top: bRect.top - boardRect.top,
+        bottom: bRect.bottom - boardRect.top,
+        left: bRect.left - boardRect.left,
+        right: bRect.right - boardRect.left
+      };
+
+      // Curvas especiais (retorno de correção)
+      if (curveHint === 'curve-top') {
+        const x1 = a.cx, y1 = a.top;
+        const x2 = b.cx, y2 = b.top;
+        return {
+          d: `M ${x1} ${y1} C ${x1} ${y1 - 34}, ${x2} ${y2 - 34}, ${x2} ${y2}`,
+          lx: (x1 + x2) / 2,
+          ly: Math.min(y1, y2) - 28
+        };
+      }
+      if (curveHint === 'curve-left') {
+        const x1 = a.cx, y1 = a.top;
+        const x2 = b.cx, y2 = b.bottom;
+        return {
+          d: `M ${x1} ${y1} L ${x2} ${y2}`,
+          lx: x1 - 44,
+          ly: (y1 + y2) / 2
+        };
+      }
+
+      const dx = b.cx - a.cx;
+      const dy = b.cy - a.cy;
+
+      // Mesma coluna (vertical)
+      if (Math.abs(dx) < 40) {
+        if (dy > 0) {
+          return { d: `M ${a.cx} ${a.bottom} L ${b.cx} ${b.top}`, lx: a.cx + 12, ly: (a.bottom + b.top) / 2 };
+        } else {
+          return { d: `M ${a.cx} ${a.top} L ${b.cx} ${b.bottom}`, lx: a.cx + 12, ly: (a.top + b.bottom) / 2 };
+        }
+      }
+
+      // Conexão entre colunas (do fundo de uma coluna ao topo da próxima no fluxo antigo)
+      if (dy < -100 && dx > 40) {
+        const midX = a.right + (b.left - a.right) / 2;
+        return {
+          d: `M ${a.right} ${a.cy} L ${midX} ${a.cy} L ${midX} ${b.cy} L ${b.left} ${b.cy}`,
+          lx: midX,
+          ly: (a.cy + b.cy) / 2
+        };
+      }
+
+      // Mesma linha horizontal
+      if (Math.abs(dy) < 40) {
+        if (dx > 0) {
+          return { d: `M ${a.right} ${a.cy} L ${b.left} ${b.cy}`, lx: (a.right + b.left) / 2, ly: a.cy - 10 };
+        } else {
+          return { d: `M ${a.left} ${a.cy} L ${b.right} ${b.cy}`, lx: (a.left + b.right) / 2, ly: a.cy - 10 };
+        }
+      }
+
+      // Diagonal / L padrão
+      return {
+        d: `M ${a.cx} ${dy > 0 ? a.bottom : a.top} L ${b.cx} ${dy > 0 ? b.top : b.bottom}`,
+        lx: (a.cx + b.cx) / 2,
+        ly: (a.cy + b.cy) / 2
+      };
+    }
+
+    function drawConnectors(chartId, activeFromEl = null, activeToEl = null) {
+      const cfg = charts[chartId];
+      const board = document.getElementById(cfg.boardId);
+      const svg = document.getElementById(cfg.svgId);
+      if (!board || !svg) return;
+
+      const boardRect = board.getBoundingClientRect();
+      if (boardRect.width === 0) return;
+
+      const ns = 'http://www.w3.org/2000/svg';
+      svg.innerHTML = `
+        <defs>
+          <marker id="arr-def-${chartId}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#b4a8c4"/>
+          </marker>
+          <marker id="arr-act-${chartId}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#b80d57"/>
+          </marker>
+          <marker id="arr-yes-${chartId}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#147a49"/>
+          </marker>
+          <marker id="arr-no-${chartId}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#c52828"/>
+          </marker>
+        </defs>
+      `;
+
+      let activePathEl = null;
+
+      cfg.edges.forEach(([fromId, toId, label, kind, curveHint]) => {
+        const aEl = document.getElementById(fromId);
+        const bEl = document.getElementById(toId);
+        if (!aEl || !bEl) return;
+
+        const pts = getAnchorPoints(aEl.getBoundingClientRect(), bEl.getBoundingClientRect(), boardRect, curveHint);
+        const isActiveEdge = (activeFromEl === fromId && activeToEl === toId);
+
+        const path = document.createElementNS(ns, 'path');
+        path.setAttribute('d', pts.d);
+        let cls = 'conn-line';
+        if (kind === 'yes') cls += ' yes-path';
+        if (kind === 'no') cls += ' no-path';
+        if (isActiveEdge) cls += ' active-path';
+        path.setAttribute('class', cls);
+
+        let markerId = `arr-def-${chartId}`;
+        if (isActiveEdge) {
+          markerId = kind === 'yes' ? `arr-yes-${chartId}` : kind === 'no' ? `arr-no-${chartId}` : `arr-act-${chartId}`;
+        }
+        path.setAttribute('marker-end', `url(#${markerId})`);
+        svg.appendChild(path);
+
+        if (isActiveEdge) activePathEl = path;
+
+        if (label) {
+          const bg = document.createElementNS(ns, 'rect');
+          const txt = document.createElementNS(ns, 'text');
+          txt.setAttribute('x', pts.lx);
+          txt.setAttribute('y', pts.ly);
+          txt.setAttribute('text-anchor', 'middle');
+          txt.setAttribute('dominant-baseline', 'central');
+          txt.setAttribute('class', 'conn-label');
+          if (kind === 'yes') txt.setAttribute('fill', '#147a49');
+          if (kind === 'no') txt.setAttribute('fill', '#c52828');
+          txt.textContent = label;
+
+          const w = label.length * 6.8 + 12;
+          bg.setAttribute('x', pts.lx - w / 2);
+          bg.setAttribute('y', pts.ly - 10);
+          bg.setAttribute('width', w);
+          bg.setAttribute('height', 20);
+          bg.setAttribute('rx', 6);
+          bg.setAttribute('fill', '#ffffff');
+          bg.setAttribute('stroke', kind === 'yes' ? '#b7e2cb' : kind === 'no' ? '#ebbaba' : '#dfd8e7');
+          bg.setAttribute('stroke-width', '1.2');
+
+          svg.appendChild(bg);
+          svg.appendChild(txt);
+        }
+      });
+
+      // Partícula animada deslizando pelo caminho ativo
+      cancelAnimationFrame(particleRaf);
+      if (activePathEl) {
+        const dot = document.createElementNS(ns, 'circle');
+        dot.setAttribute('r', '5.5');
+        dot.setAttribute('fill', '#b80d57');
+        dot.setAttribute('stroke', '#ffffff');
+        dot.setAttribute('stroke-width', '2');
+        svg.appendChild(dot);
+
+        const len = activePathEl.getTotalLength();
+        let start = null;
+        function animateDot(ts) {
+          if (!start) start = ts;
+          const t = ((ts - start) % 1100) / 1100;
+          const pt = activePathEl.getPointAtLength(t * len);
+          dot.setAttribute('cx', pt.x);
+          dot.setAttribute('cy', pt.y);
+          particleRaf = requestAnimationFrame(animateDot);
+        }
+        particleRaf = requestAnimationFrame(animateDot);
+      }
+    }
+
+    /* =========================================================
+       FOCO NO NÓ + POSICIONAMENTO INTELIGENTE DO BALÃO
+    ========================================================== */
+    function focusNode(chartId, seqIdx, isSequenceIndex = false) {
+      const cfg = charts[chartId];
+      const seq = cfg.getSequence();
+
+      let nodeIndex = seqIdx;
+      let cursorIdx = seq.indexOf(nodeIndex);
+      if (isSequenceIndex) {
+        cursorIdx = Math.min(seq.length - 1, Math.max(0, seqIdx));
+        nodeIndex = seq[cursorIdx];
+      } else if (cursorIdx === -1) {
+        cursorIdx = 0;
+      }
+
+      stepCursor[chartId] = cursorIdx;
+
+      // Limpa estilos dos nós
+      cfg.nodes.forEach((n, idx) => {
+        const el = document.getElementById(n.el);
+        el.classList.remove('active', 'visited', 'danger-hit');
+        const visitedUpTo = seq.slice(0, cursorIdx);
+        if (visitedUpTo.includes(idx)) el.classList.add('visited');
+      });
+
+      const currentDef = cfg.nodes[nodeIndex];
+      const currentEl = document.getElementById(currentDef.el);
+      currentEl.classList.add('active');
+      if (chartId === 'reg' && cfg.pathMode === 'blk' && nodeIndex === 3) {
+        currentEl.classList.add('danger-hit');
+      }
+      if (chartId === 'rev' && nodeIndex === 7) {
+        currentEl.classList.add('danger-hit');
+      }
+
+      // Redesenha conectores destacando a seta que acabou de chegar no nó ativo
+      const prevNodeIndex = cursorIdx > 0 ? seq[cursorIdx - 1] : null;
+      const fromElId = prevNodeIndex !== null ? cfg.nodes[prevNodeIndex].el : null;
+      drawConnectors(chartId, fromElId, currentDef.el);
+
+      // Atualiza e posiciona o balão autoexplicativo ao lado do nó ativo
+      const board = document.getElementById(cfg.boardId);
+      const balloon = document.getElementById(cfg.balloonId);
+      const bRect = board.getBoundingClientRect();
+      const nRect = currentEl.getBoundingClientRect();
+
+      const hasNext = cursorIdx < seq.length - 1;
+
+      balloon.style.display = 'block';
+      balloon.innerHTML = `
+        <div class="ab-top">
+          <span>${currentDef.num}</span>
+          <button class="ab-close" title="Fechar balão" onclick="document.getElementById('${cfg.balloonId}').style.display='none'">×</button>
+        </div>
+        <div class="ab-title">${currentDef.title}</div>
+        <div class="ab-body">${currentDef.text}</div>
+        <div class="ab-footer">
+          <span style="font-size:11px; font-weight:700; color:var(--stillos);">${currentDef.foot}</span>
+          ${hasNext ? `<button class="ab-next" onclick="stepChart('${chartId}', 1)">Próximo →</button>` : `<button class="ab-next" onclick="focusNode('${chartId}', 0, true)">↺ Reiniciar</button>`}
+        </div>
+      `;
+
+      // Posicionamento inteligente para não vazar das bordas
+      const bw = 310;
+      const bh = balloon.offsetHeight || 160;
+      let left = nRect.right - bRect.left + 14;
+      if (left + bw > bRect.width - 12) {
+        left = nRect.left - bRect.left - bw - 14;
+      }
+      if (left < 12) {
+        left = Math.max(12, Math.min(bRect.width - bw - 12, nRect.left - bRect.left));
+      }
+
+      let top = nRect.top - bRect.top - 10;
+      if (top + bh > bRect.height - 12) {
+        top = bRect.height - bh - 12;
+      }
+      if (top < 12) top = 12;
+
+      balloon.style.left = left + 'px';
+      balloon.style.top = top + 'px';
+      balloon.style.animation = 'none';
+      void balloon.offsetWidth;
+      balloon.style.animation = 'popBalloon 0.28s cubic-bezier(0.34, 1.56, 0.64, 1)';
+    }
+
+    function stepChart(chartId, delta) {
+      stopAllPlay();
+      const seq = charts[chartId].getSequence();
+      const nextCursor = Math.min(seq.length - 1, Math.max(0, stepCursor[chartId] + delta));
+      focusNode(chartId, nextCursor, true);
+    }
+
+    function togglePlay(chartId) {
+      if (playTimer) {
+        stopAllPlay();
+        return;
+      }
+      const cfg = charts[chartId];
+      const seq = cfg.getSequence();
+      stepCursor[chartId] = 0;
+      focusNode(chartId, 0, true);
+      document.getElementById(cfg.playBtnId).textContent = '⏸ Pausar Tour';
+
+      playTimer = setInterval(() => {
+        if (stepCursor[chartId] < seq.length - 1) {
+          focusNode(chartId, stepCursor[chartId] + 1, true);
+        } else {
+          stopAllPlay();
+        }
+      }, 2800);
+    }
+
+    function stopAllPlay() {
+      clearInterval(playTimer);
+      playTimer = null;
+      document.getElementById('play-old').textContent = '▶ Percorrer Fluxograma (13 Etapas)';
+      document.getElementById('play-reg').textContent = '▶ Animar Fluxograma';
+      document.getElementById('play-rev').textContent = '▶ Animar Fluxograma';
+    }
+
+    window.addEventListener('resize', () => {
+      drawConnectors(activeTab);
+      focusNode(activeTab, stepCursor[activeTab], true);
+    });
+
+    // Inicialização
+    window.addEventListener('DOMContentLoaded', () => {
+      requestAnimationFrame(() => {
+        drawConnectors('old');
+        focusNode('old', 0, true);
+      });
+    });
+  </script>
+</body>
+</html>

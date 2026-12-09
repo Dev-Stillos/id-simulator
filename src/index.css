@@ -1,0 +1,194 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-stillos: #b80d57;
+  --color-stillos-dark: #8a0740;
+  --color-stillos-soft: #fdf1f6;
+  --color-mack: #c8102e;
+  --color-slate-exec: #1d192b;
+  --color-slate-surface: #2b2540;
+  --color-canvas: #f5f4f8;
+  --color-hairline: #dfd8e7;
+  --color-muted-exec: #5f5872;
+  --color-ok: #147a49;
+  --color-ok-soft: #eaf8f0;
+  --color-warn: #b4690e;
+  --color-warn-soft: #fff5e3;
+  --color-danger: #c52828;
+  --color-danger-soft: #fdecec;
+}
+
+@layer base {
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--color-canvas);
+    color: var(--color-slate-exec);
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  code {
+    font-family: var(--font-mono);
+    font-size: 0.85em;
+    background-color: #f0ebf5;
+    padding: 0.1rem 0.35rem;
+    border-radius: 0.25rem;
+    color: #1d192b;
+  }
+}
+
+/* Tactical map grid & flowchart dot grid */
+.map-tactical-grid {
+  background-image:
+    linear-gradient(to right, rgba(168, 156, 186, 0.15) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(168, 156, 186, 0.15) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+.chart-dot-grid {
+  background-color: #fbfafd;
+  background-image: radial-gradient(#dcd4e6 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+/* SVG & Character animations */
+@keyframes roadFlow {
+  to {
+    stroke-dashoffset: -44;
+  }
+}
+
+.road-dash {
+  stroke-dasharray: 12 10;
+  animation: roadFlow 1.6s linear infinite;
+}
+
+@keyframes flowDash {
+  to {
+    stroke-dashoffset: -28;
+  }
+}
+
+.conn-active-dash {
+  stroke-dasharray: 8 6;
+  animation: flowDash 0.85s linear infinite;
+}
+
+@keyframes arrowBeat {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.82;
+  }
+  50% {
+    transform: scale(1.2);
+    opacity: 1;
+  }
+}
+
+.arrow-pulse {
+  animation: arrowBeat 1.2s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@keyframes spinGear {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.spin-slow {
+  animation: spinGear 5.5s linear infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@keyframes radarExpand {
+  0% {
+    transform: scale(0.7);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(1.85);
+    opacity: 0;
+  }
+}
+
+.radar-ring {
+  animation: radarExpand 2s ease-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* Articulated walking character */
+@keyframes bodyHop {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes swingL {
+  from {
+    transform: rotate(-22deg);
+  }
+  to {
+    transform: rotate(22deg);
+  }
+}
+
+@keyframes swingR {
+  from {
+    transform: rotate(22deg);
+  }
+  to {
+    transform: rotate(-22deg);
+  }
+}
+
+.char-walking .char-body {
+  animation: bodyHop 0.26s infinite alternate ease-in-out;
+}
+
+.char-walking .leg-l {
+  animation: swingL 0.26s infinite alternate ease-in-out;
+  transform-origin: 27px 46px;
+}
+
+.char-walking .leg-r {
+  animation: swingR 0.26s infinite alternate ease-in-out;
+  transform-origin: 35px 46px;
+}
+
+@keyframes balloonPop {
+  from {
+    opacity: 0;
+    transform: scale(0.86) translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.balloon-pop {
+  animation: balloonPop 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .road-dash,
+  .conn-active-dash,
+  .arrow-pulse,
+  .spin-slow,
+  .radar-ring,
+  .char-walking .char-body,
+  .char-walking .leg-l,
+  .char-walking .leg-r,
+  .balloon-pop {
+    animation: none !important;
+  }
+}

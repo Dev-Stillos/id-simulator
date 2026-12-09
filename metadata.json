@@ -1,0 +1,8 @@
+{
+  "name": "Grupo Stillos — Portal de Identificação",
+  "description": "Apresentação executiva interativa com mapas animados e fluxogramas completos comparando o processo anterior e o novo Portal de Identificação integrado ao Gerencial Fotos.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
